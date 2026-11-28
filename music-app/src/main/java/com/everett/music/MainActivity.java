@@ -79,6 +79,7 @@ public final class MainActivity extends AppCompatActivity {
     private MediaController controller;
     private ListenableFuture<MediaController> controllerFuture;
     private String signedInEmail = "";
+    private String youtubeAccessToken = "";
     private String currentTitle = "Pick something to play";
     private String currentArtist = "Your music starts here";
     private String lastQuery = "";
@@ -317,9 +318,66 @@ public final class MainActivity extends AppCompatActivity {
         content.removeAllViews();
         addSectionTitle(content, "Your library");
         addExploreCard("Search history", lastQuery.isEmpty() ? "Your recent searches will appear here" : lastQuery);
-        addExploreCard("YouTube account", signedInEmail.isEmpty() ? "Sign in to connect your Google account" : signedInEmail);
-        addExploreCard("Saved music", "Your saved YouTube Music library is not synced yet");
+        addExploreCard("Google account", signedInEmail.isEmpty() ? "Sign in to connect your Google account" : signedInEmail);
+        if (youtubeAccessToken.isEmpty()) {
+            addExploreCard("YouTube playlists", "Sign in and grant YouTube read access to load your playlists");
+        } else {
+            addExploreCard("Your YouTube playlists", "Loading playlists from your account…");
+            loadYouTubePlaylists();
+        }
         setStatus("Library");
+    }
+
+    private void loadYouTubePlaylists() {
+        final String token = youtubeAccessToken;
+        worker.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL("https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&mine=true&maxResults=50");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setRequestProperty("Authorization", "Bearer " + token);
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(12000);
+                int code = connection.getResponseCode();
+                InputStream stream = code >= 200 && code < 300
+                        ? connection.getInputStream() : connection.getErrorStream();
+                StringBuilder body = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) body.append(line);
+                }
+                if (code < 200 || code >= 300) throw new IllegalStateException("YouTube API HTTP " + code);
+                JSONObject json = new JSONObject(body.toString());
+                org.json.JSONArray items = json.optJSONArray("items");
+                runOnUiThread(() -> {
+                    content.removeAllViews();
+                    addSectionTitle(content, "Your library");
+                    addExploreCard("Google account", signedInEmail);
+                    if (items == null || items.length() == 0) {
+                        addExploreCard("No public playlists returned", "YouTube did not return any playlists for this account");
+                    } else {
+                        for (int i = 0; i < items.length(); i++) {
+                            JSONObject item = items.optJSONObject(i);
+                            if (item == null) continue;
+                            JSONObject snippet = item.optJSONObject("snippet");
+                            JSONObject details = item.optJSONObject("contentDetails");
+                            String title = snippet == null ? "YouTube playlist" : snippet.optString("title", "YouTube playlist");
+                            String count = details == null ? "" : details.optString("itemCount", "");
+                            addExploreCard(title, count.isEmpty() ? "YouTube playlist" : count + " videos");
+                        }
+                    }
+                    setStatus("Loaded playlists from YouTube");
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    setStatus("Couldn't load YouTube playlists: " + e.getMessage());
+                    addExploreCard("Playlist sync unavailable", "Tap Library again after reconnecting your YouTube account");
+                });
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
     }
 
     private void addExploreCard(String title, String detail) {
@@ -407,6 +465,7 @@ public final class MainActivity extends AppCompatActivity {
             setStatus("Google signed in, but YouTube access was not returned");
             return;
         }
+        youtubeAccessToken = accessToken;
         setStatus("Google connected • checking your YouTube channel…");
         worker.execute(() -> {
             HttpURLConnection connection = null;
