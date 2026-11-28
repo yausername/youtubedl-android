@@ -3,7 +3,7 @@ plugins {
 }
 android {
     namespace = "com.everett.music"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.everett.music"
         minSdk = 24
