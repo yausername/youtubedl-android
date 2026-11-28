@@ -22,7 +22,6 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.yausername.youtubedl_android.YoutubeDL;
 import com.yausername.youtubedl_android.YoutubeDLException;
 import com.yausername.youtubedl_android.YoutubeDLRequest;
-import com.yausername.youtubedl_android.mapper.VideoInfo;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -132,18 +131,11 @@ public final class MainActivity extends Activity {
         worker.execute(() -> {
             try {
                 YoutubeDLRequest searchRequest = new YoutubeDLRequest("ytsearch1:" + query);
+                searchRequest.addOption("-f", "bestaudio/best");
                 searchRequest.addOption("--no-warnings");
                 searchRequest.addOption("--no-playlist");
-                VideoInfo searchInfo = YoutubeDL.getInstance().getInfo(searchRequest);
-                String pageUrl = searchInfo.getUrl();
-                if (pageUrl == null || pageUrl.isEmpty())
-                    throw new IllegalStateException("yt-dlp returned no search result");
-
-                YoutubeDLRequest streamRequest = new YoutubeDLRequest(pageUrl);
-                streamRequest.addOption("-f", "bestaudio/best");
-                streamRequest.addOption("--no-playlist");
-                streamRequest.addOption("--no-warnings");
-                VideoInfo streamInfo = YoutubeDL.getInstance().getInfo(streamRequest);
+                // getInfo returns the selected entry's resolved media URL.
+                var streamInfo = YoutubeDL.getInstance().getInfo(searchRequest);
                 String streamUrl = streamInfo.getUrl();
                 String title = streamInfo.getTitle();
                 if (streamUrl == null || streamUrl.isEmpty())
