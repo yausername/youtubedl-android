@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android OAuth client ID supplied by the project owner. It must match
+         package com.everett.music and the signing certificate SHA-1 in Cloud Console. -->
+    <string name="google_android_client_id">440988361938-fpkt6kgfdnan9o47re5lfb98asdd0iho.apps.googleusercontent.com</string>
+    <!-- Web application OAuth client ID used by Credential Manager. -->
+    <string name="google_web_client_id">440988361938-2pr08s8vpp5h4cat1e7mmdno3up4nh75.apps.googleusercontent.com</string>
+    <string name="app_name">Music</string>
+</resources>
