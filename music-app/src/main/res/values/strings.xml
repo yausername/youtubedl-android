@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Replace with the OAuth 2.0 Web application client ID from Google Cloud. -->
+    <!-- Android OAuth client ID supplied by the project owner. It must match
+         package com.everett.music and the signing certificate SHA-1 in Cloud Console. -->
+    <string name="google_android_client_id">440988361938-fpkt6kgfdnan9o47re5lfb98asdd0iho.apps.googleusercontent.com</string>
+    <!-- Credential Manager needs the separate OAuth 2.0 Web application client ID. -->
     <string name="google_web_client_id">YOUR_WEB_CLIENT_ID.apps.googleusercontent.com</string>
     <string name="app_name">Music</string>
 </resources>
