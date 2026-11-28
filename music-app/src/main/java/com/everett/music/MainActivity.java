@@ -426,7 +426,7 @@ public final class MainActivity extends AppCompatActivity {
                                 .equals(credential.getType())) {
                             try {
                                 GoogleIdTokenCredential google =
-                                        GoogleIdTokenCredential.createFrom(credential.getData());
+                                        GoogleIdTokenCredential.createFrom(((CustomCredential) credential).getData());
                                 signedInEmail = google.getEmail();
                                 accountButton.setText("✓ " + (signedInEmail == null ? "Google" : signedInEmail));
                                 setStatus("Signed in as " + signedInEmail + " • requesting YouTube access…");
